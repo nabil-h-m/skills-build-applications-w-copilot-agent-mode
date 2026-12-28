@@ -28,22 +28,30 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
-
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep route-specific API loading and item formatting in the capability components, with a shared card handling loading, empty, and error states accessibly.
+- Logic tier decision: Keep request validation and business behavior in the OctoFit service; return deliberate 4xx responses for invalid or missing resources.
+- Data tier decision: Enforce required fields and sensible constraints in Mongoose schemas, and preserve the existing idempotent, non-destructive seed strategy.
+- Activity tracking approach: Validate activity input and existing user/team references, then derive points from submitted minutes and assign the occurrence time on creation.
+- Team management approach: Validate the team name, mascot, and any submitted existing member IDs before creating a team.
+- Leaderboard approach: Sum persisted activity points per team, sort totals descending, and assign 1-based ranks.
+- Workout suggestions approach: Match a user's fitness goal (or latest activity when needed) to workout focus, explain the recommendation, and return a 4xx for an unknown email.
 
 ## Test plan
 
-Record the commands you run and what each failure means.
+Run the targeted suites and builds after implementation. A data failure indicates schema/seed contract drift; an API failure indicates route or service behavior drift; a frontend failure indicates presentation/API state regressions; and a build failure indicates a TypeScript or bundling error.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
 - API command: `npm run test:api --prefix octofit-tracker/backend`
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Baseline: after installing the locked dependencies, the backend suite had 8 failing tests (schema validation, API validation, leaderboard, and workout recommendations), and the frontend suite had 15 failing tests (placeholder cards).
+
+Verified after implementation:
+
+- `npm run test:data --prefix octofit-tracker/backend` — passed (5 tests).
+- `npm run test:api --prefix octofit-tracker/backend` — passed (4 tests).
+- `npm test --prefix octofit-tracker/frontend` — passed (15 tests).
+- `npm run build --prefix octofit-tracker/backend` — passed.
+- `npm run build --prefix octofit-tracker/frontend` — passed.
